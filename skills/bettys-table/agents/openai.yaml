@@ -1,0 +1,4 @@
+interface:
+  display_name: "Betty’s table"
+  short_description: "Log meals and sync nutrition across Mac and iPhone"
+  default_prompt: "Use $bettys-table to record my meal and sync it to my devices."
