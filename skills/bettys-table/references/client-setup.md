@@ -1,0 +1,35 @@
+# Client setup and maintenance
+
+## Architecture
+
+Text or image in a dedicated ChatGPT conversation → estimate / verify → authorized GitHub connector writes private monthly JSON → macOS and iPhone clients fetch, validate and display the same feed. No OpenAI API key is needed for this ChatGPT-mediated path. GitHub is a storage/sync layer, not a nutrition model. The phone home screen shortcut opens the dedicated conversation; it does not itself submit a meal. Direct client-side GPT APIs are optional separate integrations and not required.
+
+## New installation
+
+1. Use a private GitHub repository under the intended user's account with the default branch (existing version uses main). Create the monthly feed as an empty JSON array if needed. Authorize the assistant's GitHub connection for that repository and confirm write access; do not request broad account access. Keep the repo private.
+2. Create a fine-grained personal access token in GitHub settings, restricted to this repository with Contents: Read-only (and GitHub's required metadata access). The device owner enters it directly into the clients' secure configuration, never posts it in chat. Preserve it in macOS Keychain / Scriptable Keychain; avoid logs, plaintext files, shell history and exports. Revoking/replacing a token is separate from deleting any meal data.
+3. Use the same repository, branch, date convention and protocol on both clients. A feed request is an authenticated GET to `https://api.github.com/repos/<owner>/<repo>/contents/meals/<YYYY-MM>.json?ref=<branch>` with `Authorization: Bearer <device-token>`, GitHub JSON raw media type (`application/vnd.github.raw+json`) and a finite timeout. Validate the response, month and records. Do not forward bearer headers to arbitrary hosts. Cache last good validated data securely on each device and show a stale/error indicator when fetch fails.
+4. Install the clients using the original app source/packages if the user already has them; do not reinstall a working client merely to add the skill. For a fresh build, use the requirements below and ask for branding only when it matters. Existing source and installer packages are separate from this skill; this document specifies their integration contract rather than distributing personal source snapshots. Validate current official platform/API docs if implementing or modifying platform behavior.
+
+## macOS client (current Betty's table V5.1)
+
+- Native Swift/AppKit window with a WebKit dashboard, optional floating launcher. Show date navigation, total energy and three macros, individual meal records, local import/manual entry and cloud status; use a calm, readable interface with user-defined nutrient reference values, never a calorie cap.
+- A foreground 5-second scan loop already checks local inputs and invokes a cloud sync method throttled to 60 seconds. The app's “立即同步” bypasses the throttle when not already reading. Network, sleep, app exit and failed credentials may delay actual update.
+- Current clients read current and previous month plus the configured migration month to handle legacy records. Fresh builds should make migration start configurable rather than hard-code a historical month.
+- For an upgrade, preserve the existing `local.aiden.dailyfuel` bundle identifier, DailyFuel executable, Application Support/Daily Fuel data location and Keychain service; preserve the old App backup, compile before replacing, and do not reset local data. Existing installer compiles Swift locally via Xcode Command Line Tools, signs the app locally, and installs in ~/Applications. A new independently built client can use its own unique identifier and store. Avoid installing over other users' apps.
+- Re-signing can trigger a macOS Keychain access dialog. The owner may grant trusted local app access or re-enter the read-only token directly via app preferences. Never ask for the Mac password in chat or delete unrelated Keychain items. If authorization is repeatedly denied, stop retries and check configuration; do not claim a successful sync.
+- Actual native build/launch and Keychain behavior need macOS verification; shell or Node checks alone are insufficient.
+
+## iPhone client (current V5.3, Scriptable)
+
+- Import/run the Scriptable script, configure the private repository's read-only token inside Scriptable, add a small Scriptable widget on the iOS home screen, long-press/edit and select the intended script. Keep settings and Keychain separate from the script/package.
+- Widget reads the month's feed, validates packets, filters the date in the configured timezone and aggregates kcal/P/C/F. Show pending conflicts and cached data distinctly.
+- Requested refresh is `widget.refreshAfterDate = new Date(Date.now() + 15 * 60_000)` followed by `Script.setWidget(widget)` and `Script.complete()`. iOS controls actual scheduling; delivery every 15 minutes or real-time refresh cannot be guaranteed. Manual immediate preview: launch Scriptable, run Betty's table, select “预览 / 立即同步”. The preview fetches now but the home-screen widget still depends on iOS scheduling.
+- Set the widget tap URL to a user-configured private ChatGPT conversation URL. Validate that it is a legitimate HTTPS chatgpt.com/c/... link from the signed-in user's address bar; don't create a public sharing link. Existing V5.3 offers a tested-in-app shortcut mode and a web fallback, and allows the user to update the private address. Use a configured private URL rather than copying another person's chat address. Never assume a deep link works on every OS/app version; test it on the device.
+- Local/manual entries use per-meal JSON in the user-selected Scriptable iCloud Drive folder `Daily Fuel` (existing filename pattern `Daily-Fuel-Meal-*.json`); this is a legacy/manual-import path and NOT a GitHub write from the read-only widget. If the same event exists in both places, reconcile it. Do not promise truly bidirectional synchronization; central ChatGPT writes, both clients read.
+
+## Reconciliation and testing
+
+- Deduplicate exact packet/signature matches. Same IDs with differing content or same-day, same-meal overlapping foods with different IDs can indicate revisions or distinct portions. Show candidate conflict, ask user whether same or different portion, allow reversible preference for cloud or both. Never delete original records as an automatic fix.
+- For mismatch: check day/month and timezone, verify cloud write receipt, use immediate sync/preview, inspect cached status and duplicate candidates, compare same packets. In existing V5.3 the unreviewed overlapping local food may still be included pending a user decision; resolving only the matching item must retain other items in a mixed packet.
+- Test with synthetic fixtures: write a new meal, repeated identical import, correction/same-ID conflict, supplemental ingredient, two genuinely separate portions, missing month, offline cache, month/day rollover, permission failure, network delay. Verify sums on both clients, token storage, tap target and no interruption of legacy data. Do not test by adding dummy meals to the real feed.
