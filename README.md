@@ -20,14 +20,23 @@ No separate model API key is required for the ChatGPT-mediated logging workflow.
 - [Client architecture, setup and troubleshooting](skills/bettys-table/references/client-setup.md)
 - [Local packet validator](skills/bettys-table/scripts/meal_packet.py)
 
-**Release status:** This repository currently contains the reusable skill and client integration specification. The Mac application and iPhone widget installation packages are not yet included.
+## Download — Universal 1.0 Preview
+
+| Platform | Package | Requirements |
+| --- | --- | --- |
+| macOS | [Download Mac ZIP](downloads/Bettys-table-macOS-Universal.zip) | macOS + Xcode Command Line Tools; compiles locally |
+| iPhone | [Download iPhone ZIP](downloads/Bettys-table-iPhone-Universal.zip) | Scriptable; iCloud Drive for local import/recording |
+
+[SHA-256 checksums](downloads/SHA256SUMS.txt) · Each archive includes source, installation instructions, and synthetic test fixtures.
+
+**Release status:** Universal preview packages are independent of the original personal installation. Shell/JS syntax and Node-based integration simulations pass; native macOS build/launch and iPhone Scriptable behavior still require live-device testing. No Developer ID signature or notarization. Start with an empty private repository and retain any existing installation.
 
 ## Get started
 
 1. Download the `skills/bettys-table` folder (or download this repository as a ZIP and extract that folder).
 2. In ChatGPT, open Plugins → Skills → Add → Upload from your computer. Upload the skill folder or a ZIP containing its files, if supported.
 3. Create a separate **private** GitHub repository for your food records. Connect the appropriate GitHub account to ChatGPT and authorize access to that repository only.
-4. Follow the [setup guide](skills/bettys-table/references/client-setup.md) to configure the clients or rebuild them. Never use this public repository as a data store for meals.
+4. Download and unzip the desired client package above; follow its README and the [setup guide](skills/bettys-table/references/client-setup.md). Initialize `meals/YYYY-MM.json` with `[]` for your current local month in a **private** repository with default branch `main`. Configure each client with its own repository-scoped read-only token and optionally configure your private ChatGPT conversation shortcut. Never use this public repository as a data store for meals.
 5. Invoke the skill and ask it to record a meal, or use a dedicated meal-logging conversation.
 
 Example: “Use $bettys-table to record my lunch: a sandwich and a latte. Please estimate the portions and sync the meal to my private repository.”
@@ -38,13 +47,13 @@ Example: “Use $bettys-table to record my lunch: a sandwich and a latte. Please
 - Never commit access tokens, private conversation links, personal photos, or health data.
 - Store client credentials in macOS Keychain or Scriptable Keychain; use least privilege.
 - Exact brand labels are preferred; generic estimates are clearly marked.
-- Mac and iPhone update on their own schedules, so a successful cloud write does not imply instant device display.
+- Mac and iPhone update on their own schedules, so a successful cloud write does not imply instant device display. The clients are read-only for the remote feed; manual local records are not automatically uploaded.
 
 ## 中文简介
 
 Betty's table 是一套连接 ChatGPT、GitHub 私有数据仓库与 Mac / iPhone 客户端的日常饮食记录工作流。用户只需发照片或文字，AI 完成营养估算、结构化记录与同步。公开仓库仅分享方法及代码，不保存个人饮食数据。
 
-当前版本已开放 Skill、数据协议和客户端搭建规范，原生客户端安装包尚未发布。
+现已提供 **Mac 与 iPhone 通用安装包 1.0 Preview**。新用户自行绑定私有 GitHub 仓库、只读令牌与个人对话入口，不会带入原作者的记录、账户或凭据；默认不预设营养参考值。包内有源码、中文安装说明与模拟测试。尚需真机验证，不覆盖原个人版。
 
 ## License
 
